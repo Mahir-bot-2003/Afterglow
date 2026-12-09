@@ -14,7 +14,7 @@ import { ArtworkFrame, OriginalArtwork } from '../components/Artwork';
 import { ProgressLine } from '../components/ProgressLine';
 import { SpotifyAttribution } from '../components/SpotifyAttribution';
 import { StageSurface } from '../stage/StageSurface';
-import type { ExperienceMode, MotionLevel } from '../shared/schema';
+import type { ExperienceMode, LyricStyle, MotionLevel } from '../shared/schema';
 
 const MODES: { id: ExperienceMode; name: string; description: string; icon: IconName }[] = [
   {
@@ -47,6 +47,22 @@ const MOTION: { id: MotionLevel; label: string }[] = [
   { id: 'low', label: 'Still' },
   { id: 'medium', label: 'Balanced' },
   { id: 'high', label: 'Kinetic' }
+];
+
+const LYRIC_STYLES: { id: LyricStyle; label: string }[] = [
+  { id: 'minimal', label: 'Minimal' },
+  { id: 'glow', label: 'Glow' },
+  { id: 'aura', label: 'Aura' },
+  { id: 'beat-pulse', label: 'Beat' },
+  { id: 'karaoke', label: 'Karaoke' },
+  { id: 'vinyl', label: 'Vinyl' },
+  { id: 'gradient-text', label: 'Gradient' },
+  { id: 'word-connect', label: '1-to-1' },
+  { id: 'typewriter-blur', label: 'Focus' },
+  { id: 'split-duet', label: 'Duet' },
+  { id: 'focus-sweep', label: 'Sweep' },
+  { id: 'horizon-slide', label: 'Horizon' },
+  { id: 'prism-bloom', label: 'Prism' }
 ];
 
 function greeting(hour: number): string {
@@ -386,6 +402,50 @@ export function DashboardPage() {
                     {entry.label}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            <div className="room-block">
+              <div className="room-block__head">
+                <span className="room-block__label">Lyric Style</span>
+                <span className="room-block__value">
+                  {LYRIC_STYLES.find((entry) => entry.id === settings.lyricStyle)?.label ?? 'Glow'}
+                </span>
+              </div>
+              <div className="segmented segmented--full" style={{ flexWrap: 'wrap', gap: '4px' }}>
+                {LYRIC_STYLES.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    className={settings.lyricStyle === entry.id ? 'is-active' : ''}
+                    onClick={() => void update({ lyricStyle: entry.id })}
+                  >
+                    {entry.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="room-block">
+              <div className="room-block__head">
+                <span className="room-block__label">Music-Adaptive Theme</span>
+                <span className="room-block__value">{settings.adaptiveTheme ? 'On' : 'Off'}</span>
+              </div>
+              <div className="segmented segmented--full">
+                <button
+                  type="button"
+                  className={settings.adaptiveTheme ? 'is-active' : ''}
+                  onClick={() => void update({ adaptiveTheme: true })}
+                >
+                  Auto (From Cover)
+                </button>
+                <button
+                  type="button"
+                  className={!settings.adaptiveTheme ? 'is-active' : ''}
+                  onClick={() => void update({ adaptiveTheme: false })}
+                >
+                  Manual Palette
+                </button>
               </div>
             </div>
 

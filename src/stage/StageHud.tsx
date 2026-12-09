@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { ExperienceMode, StageSnapshot } from '../shared/schema';
 import { Icon, type IconName } from '../components/Icon';
 import { useNow } from '../hooks/useNow';
 import { formatClock } from '../shared/scene';
+import { sharedSynchronizer } from '../engine/sync/DisplaySynchronizer';
 
 type Props = {
   snapshot: StageSnapshot;
@@ -29,6 +31,13 @@ export function StageHud({ snapshot, visible, scene, progress, busy, onExit, onM
   const roleLabel =
     snapshot.role === 'secondary' ? 'SECONDARY CANVAS' : snapshot.role === 'primary' ? 'PRIMARY CANVAS' : 'LIVE PREVIEW';
   const transportEnabled = snapshot.spotifyConnected && !snapshot.demo;
+  const [kineticPlaying, setKineticPlaying] = useState(() => sharedSynchronizer.getState().isPlaying);
+
+  useEffect(() => {
+    return sharedSynchronizer.subscribe((state) => setKineticPlaying(state.isPlaying));
+  }, []);
+
+  const isKinetic = snapshot.mode === 'lyrics';
 
   return (
     <motion.div
@@ -79,20 +88,27 @@ export function StageHud({ snapshot, visible, scene, progress, busy, onExit, onM
           <button
             type="button"
             className="stage-hud__transport-button"
-            onClick={() => onControl('previous')}
-            disabled={!transportEnabled || busy}
-            aria-label="Previous track"
+            onClick={() => (isKinetic ? sharedSynchronizer.restart() : onControl('previous'))}
+            disabled={!isKinetic && (!transportEnabled || busy)}
+            aria-label={isKinetic ? 'Restart kinetic timeline' : 'Previous track'}
           >
             <Icon name="previous" size={15} />
           </button>
           <button
             type="button"
             className="stage-hud__transport-button stage-hud__transport-button--main"
-            onClick={() => onControl(track?.isPlaying ? 'pause' : 'play')}
-            disabled={!transportEnabled || busy}
-            aria-label={track?.isPlaying ? 'Pause' : 'Play'}
+            onClick={() => {
+              if (isKinetic) {
+                if (kineticPlaying) sharedSynchronizer.pause();
+                else sharedSynchronizer.play();
+              } else {
+                onControl(track?.isPlaying ? 'pause' : 'play');
+              }
+            }}
+            disabled={!isKinetic && (!transportEnabled || busy)}
+            aria-label={isKinetic ? (kineticPlaying ? 'Pause' : 'Play') : track?.isPlaying ? 'Pause' : 'Play'}
           >
-            <Icon name={track?.isPlaying ? 'pause' : 'play'} size={16} />
+            <Icon name={isKinetic ? (kineticPlaying ? 'pause' : 'play') : track?.isPlaying ? 'pause' : 'play'} size={16} />
           </button>
           <button
             type="button"

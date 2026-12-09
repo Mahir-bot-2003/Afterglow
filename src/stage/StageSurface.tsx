@@ -6,7 +6,7 @@ import { motionProfile } from '../engine/animation/motion';
 import { useReducedMotionPreference } from '../hooks/useReducedMotionPreference';
 import { useScene } from '../hooks/useScene';
 import { CinematicScene } from './CinematicScene';
-import { LyricsExperience } from './LyricsExperience';
+import { SceneController } from '../engine/typography/SceneController';
 import { AmbientExperience } from './AmbientExperience';
 import { ArtworkExperience } from './ArtworkExperience';
 import { sceneOffset } from './sceneUtils';
@@ -52,21 +52,28 @@ export function StageSurface({ snapshot, role, preview = false }: Props) {
       data-position={snapshot.visual.textPosition}
       data-reduced={reduced ? 'true' : 'false'}
     >
-      <Atmosphere theme={theme} settings={snapshot.visual} className="stage-surface__atmosphere" />
-      <div className="stage-surface__frame" aria-hidden="true">
-        <span className="stage-surface__corner stage-surface__corner--tl" />
-        <span className="stage-surface__corner stage-surface__corner--tr" />
-        <span className="stage-surface__corner stage-surface__corner--bl" />
-        <span className="stage-surface__corner stage-surface__corner--br" />
-      </div>
-      <div className={`stage-surface__safe align-${snapshot.visual.textPosition}`}>
-        <div className="scene-shell" key={`${snapshot.mode}-${snapshot.layout}-${scene}-${actualRole}`}>
-          {snapshot.mode === 'cinematic' ? <CinematicScene {...shared} /> : null}
-          {snapshot.mode === 'lyrics' ? <LyricsExperience {...shared} /> : null}
-          {snapshot.mode === 'ambient' ? <AmbientExperience {...shared} /> : null}
-          {snapshot.mode === 'artwork' ? <ArtworkExperience {...shared} /> : null}
+      {snapshot.mode === 'lyrics' ? (
+        <div className="scene-shell" key={`${snapshot.mode}-${snapshot.layout}-${scene}-${actualRole}`} style={{ position: 'absolute', inset: 0, zIndex: 2 }}>
+          <SceneController snapshot={snapshot} role={actualRole} />
         </div>
-      </div>
+      ) : (
+        <>
+          <Atmosphere theme={theme} settings={snapshot.visual} className="stage-surface__atmosphere" />
+          <div className="stage-surface__frame" aria-hidden="true">
+            <span className="stage-surface__corner stage-surface__corner--tl" />
+            <span className="stage-surface__corner stage-surface__corner--tr" />
+            <span className="stage-surface__corner stage-surface__corner--bl" />
+            <span className="stage-surface__corner stage-surface__corner--br" />
+          </div>
+          <div className={`stage-surface__safe align-${snapshot.visual.textPosition}`}>
+            <div className="scene-shell" key={`${snapshot.mode}-${snapshot.layout}-${scene}-${actualRole}`}>
+              {snapshot.mode === 'cinematic' ? <CinematicScene {...shared} /> : null}
+              {snapshot.mode === 'ambient' ? <AmbientExperience {...shared} /> : null}
+              {snapshot.mode === 'artwork' ? <ArtworkExperience {...shared} /> : null}
+            </div>
+          </div>
+        </>
+      )}
       <div className="stage-surface__letterbox stage-surface__letterbox--top" aria-hidden="true" />
       <div className="stage-surface__letterbox stage-surface__letterbox--bottom" aria-hidden="true" />
     </div>

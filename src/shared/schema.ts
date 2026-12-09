@@ -4,7 +4,17 @@ import { z } from 'zod';
 /*  Primitive experience enums                                         */
 /* ------------------------------------------------------------------ */
 
-export const ThemeIdSchema = z.enum(['ember', 'inferno', 'midnight', 'violet', 'monochrome']);
+export const ThemeIdSchema = z.enum([
+  'ember',
+  'inferno',
+  'midnight',
+  'violet',
+  'monochrome',
+  'aurora',
+  'rosewood',
+  'sunset',
+  'obsidian'
+]);
 export type ThemeId = z.infer<typeof ThemeIdSchema>;
 
 export const ModeSchema = z.enum(['cinematic', 'lyrics', 'ambient', 'artwork']);
@@ -27,6 +37,23 @@ export type TextSource = z.infer<typeof TextSourceSchema>;
 
 export const ReducedMotionPreferenceSchema = z.enum(['system', 'on', 'off']);
 export type ReducedMotionPreference = z.infer<typeof ReducedMotionPreferenceSchema>;
+
+export const LyricStyleSchema = z.enum([
+  'minimal',
+  'glow',
+  'aura',
+  'beat-pulse',
+  'karaoke',
+  'vinyl',
+  'gradient-text',
+  'word-connect',
+  'typewriter-blur',
+  'split-duet',
+  'focus-sweep',
+  'horizon-slide',
+  'prism-bloom'
+]);
+export type LyricStyle = z.infer<typeof LyricStyleSchema>;
 
 /* ------------------------------------------------------------------ */
 /*  Settings                                                           */
@@ -86,7 +113,12 @@ export const SettingsSchema = z.object({
   spotifyRedirectPort: z.number().int().min(1024).max(65535).default(8888),
 
   /* Rights-gated lyric providers. Kept off until a licensed provider exists. */
-  lyricsProviderEnabled: z.boolean().default(false)
+  lyricsProviderEnabled: z.boolean().default(false),
+
+  /* Synced Lyrics Overlay */
+  lyricStyle: LyricStyleSchema.default('glow'),
+  windowsMediaSync: z.boolean().default(true),
+  adaptiveTheme: z.boolean().default(true)
 });
 
 export type Settings = z.infer<typeof SettingsSchema>;
@@ -135,7 +167,9 @@ export const VisualSettingsSchema = SettingsSchema.pick({
   customText: true,
   importedTextName: true,
   importedText: true,
-  rightsConfirmed: true
+  rightsConfirmed: true,
+  lyricStyle: true,
+  adaptiveTheme: true
 });
 export type VisualSettings = z.infer<typeof VisualSettingsSchema>;
 

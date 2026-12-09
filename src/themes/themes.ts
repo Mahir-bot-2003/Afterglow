@@ -85,6 +85,62 @@ export const THEMES: Record<ThemeId, Theme> = {
     highlight: '#ffffff',
     atmosphere: ['#c9c3b9', '#6e6a64', '#242220', '#f1ece3', '#101010'],
     swatch: ['#f1ece3', '#6e6a64', '#050505']
+  },
+  aurora: {
+    id: 'aurora',
+    name: 'Aurora',
+    description: 'Emerald mist, deep teal, northern light.',
+    background: '#020807',
+    ink: '#e8fff9',
+    muted: '#7eb8aa',
+    accent: '#3be8b0',
+    accent2: '#0f8a6c',
+    deep: '#04241c',
+    highlight: '#b8ffea',
+    atmosphere: ['#2bd9a6', '#0c6b58', '#052620', '#8ef7d8', '#041411'],
+    swatch: ['#8ef7d8', '#0c6b58', '#020807']
+  },
+  rosewood: {
+    id: 'rosewood',
+    name: 'Rosewood',
+    description: 'Deep crimson, velvet rose, warm gold.',
+    background: '#0b0204',
+    ink: '#fff0f2',
+    muted: '#c28a94',
+    accent: '#ff4d6d',
+    accent2: '#9e112b',
+    deep: '#33040d',
+    highlight: '#ffd1d9',
+    atmosphere: ['#d92647', '#7a091e', '#38030d', '#ff859b', '#1c0207'],
+    swatch: ['#ff859b', '#7a091e', '#0b0204']
+  },
+  sunset: {
+    id: 'sunset',
+    name: 'Sunset',
+    description: 'Peach horizon, magenta dusk, indigo.',
+    background: '#09030b',
+    ink: '#fff2ec',
+    muted: '#c496a8',
+    accent: '#ff7b54',
+    accent2: '#c92a76',
+    deep: '#290924',
+    highlight: '#ffd6ba',
+    atmosphere: ['#ff6e4a', '#a81f62', '#330b2e', '#ffb085', '#17051a'],
+    swatch: ['#ffb085', '#a81f62', '#09030b']
+  },
+  obsidian: {
+    id: 'obsidian',
+    name: 'Obsidian',
+    description: 'Carbon black, electric cyan, silver ice.',
+    background: '#020408',
+    ink: '#f0f8ff',
+    muted: '#7f95ad',
+    accent: '#38bdf8',
+    accent2: '#0284c7',
+    deep: '#061829',
+    highlight: '#bae6fd',
+    atmosphere: ['#22a8e8', '#0b4f7a', '#051c2e', '#7dd3fc', '#030d17'],
+    swatch: ['#7dd3fc', '#0b4f7a', '#020408']
   }
 };
 

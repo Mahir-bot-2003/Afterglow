@@ -1,9 +1,13 @@
 import { app } from 'electron';
 import { buildTextDocument } from '../../src/shared/lyrics';
-import type { Settings, StageRole, StageSnapshot, Track, VisualSettings } from '../../src/shared/schema';
+import type { LyricsDocument, Settings, StageRole, StageSnapshot, Track, VisualSettings } from '../../src/shared/schema';
 import { StageSnapshotSchema, VisualSettingsSchema } from '../../src/shared/schema';
 import type { SettingsStore } from '../settings/store';
 import type { SpotifyService } from '../spotify/service';
+import { MediaCacheStore } from '../media/cacheStore';
+import { lookupCoverArt } from '../media/metadataClients';
+import { fetchLrclibLyrics } from '../lyrics/lrclib';
+import { toTrackModel, WindowsMediaService, type WindowsMediaTrack } from '../media/windowsMedia';
 
 const DEMO_TRACK: Track = {
   id: 'preview-velvet-hours',
@@ -31,11 +35,16 @@ export class StageState {
   private layout: Settings['displayLayout'] = 'extended';
   private visual: VisualSettings;
   private track: Track | null = null;
+  private windowsTrack: Track | null = null;
+  private autoLyricsDoc: LyricsDocument | null = null;
+  private autoLyricsTrackKey = '';
   private spotifyConnected = false;
   private epoch = Date.now();
   private sceneEpoch = Date.now();
   private readonly demoEnabled = !app.isPackaged && process.env.AFTERGLOW_DEMO === '1';
   private readonly listeners = new Set<() => void>();
+  private readonly mediaCache = new MediaCacheStore();
+  private readonly windowsMedia = new WindowsMediaService();
 
   constructor(settingsStore: SettingsStore, private readonly spotify: SpotifyService) {
     const settings = settingsStore.get();
@@ -45,7 +54,10 @@ export class StageState {
     this.spotifyConnected = spotify.isConnected();
     this.track = spotify.getTrack();
 
-    settingsStore.onChange((settings) => this.applySettings(settings));
+    this.windowsMedia.onTrack((media) => void this.handleWindowsMedia(media));
+    this.windowsMedia.setEnabled(settings.windowsMediaSync);
+
+    settingsStore.onChange((next) => this.applySettings(next));
     spotify.onTrack((track) => this.setTrack(track));
     spotify.onStatus((status) => this.setConnected(status.state === 'connected'));
   }
@@ -64,7 +76,55 @@ export class StageState {
     this.mode = settings.mode;
     this.layout = settings.displayLayout;
     this.visual = VisualSettingsSchema.parse(settings);
+    this.windowsMedia.setEnabled(settings.windowsMediaSync);
     if (modeChanged) this.sceneEpoch = Date.now();
+    this.emit();
+  }
+
+  private async handleWindowsMedia(media: WindowsMediaTrack | null): Promise<void> {
+    if (!media) {
+      if (this.windowsTrack !== null) {
+        this.windowsTrack = null;
+        this.emit();
+      }
+      return;
+    }
+    const baseTrack = toTrackModel(media, null);
+    const prevKey = this.windowsTrack?.id;
+    this.windowsTrack = baseTrack;
+    if (prevKey !== baseTrack.id) {
+      this.sceneEpoch = Date.now();
+    }
+    this.emit();
+
+    const cover = await lookupCoverArt(media.artist, media.title, this.mediaCache);
+    if (cover && this.windowsTrack?.id === baseTrack.id) {
+      this.windowsTrack = { ...this.windowsTrack, artworkUrl: cover.artworkUrl };
+      this.emit();
+    }
+    void this.resolveAutoLyrics(this.activeTrack());
+  }
+
+  private async resolveAutoLyrics(track: Track | null): Promise<void> {
+    if (!track || track.isEpisode || track.isAd) return;
+    const artist = track.artists[0] ?? '';
+    const key = `${artist}::${track.title}`;
+    if (this.autoLyricsTrackKey === key) return;
+    this.autoLyricsTrackKey = key;
+
+    const result = await fetchLrclibLyrics(artist, track.title, track.album, track.durationMs / 1000, this.mediaCache);
+    if (this.autoLyricsTrackKey !== key) return;
+
+    if (result.lines.length > 0 && (result.state === 'Timed' || result.state === 'NotTimed')) {
+      this.autoLyricsDoc = {
+        name: track.title,
+        source: 'imported',
+        synced: result.state === 'Timed',
+        lines: result.lines.map((l) => ({ startMs: Math.round(l.startSeconds * 1000), endMs: null, text: l.text }))
+      };
+    } else {
+      this.autoLyricsDoc = null;
+    }
     this.emit();
   }
 
@@ -86,6 +146,7 @@ export class StageState {
       previous.isEpisode !== track.isEpisode;
     if (changed) this.sceneEpoch = Date.now();
     this.spotifyConnected = this.spotify.isConnected();
+    void this.resolveAutoLyrics(this.activeTrack());
     this.emit();
   }
 
@@ -101,6 +162,7 @@ export class StageState {
 
   private activeTrack(): Track | null {
     if (this.track) return this.track;
+    if (this.windowsTrack) return this.windowsTrack;
     if (this.demoEnabled) return { ...DEMO_TRACK, updatedAt: Date.now() };
     return null;
   }
@@ -116,7 +178,7 @@ export class StageState {
       const doc = buildTextDocument(visual.importedTextName, visual.importedText, 'imported');
       return doc ? { ...doc } : null;
     }
-    return null;
+    return this.autoLyricsDoc;
   }
 
   snapshot(role: StageRole, displayId: string | null, displayLabel: string | null): StageSnapshot {
