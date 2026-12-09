@@ -1,0 +1,33 @@
+:root {
+  color-scheme: dark;
+  --font-sans: 'Sora', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+
+  --bg: #060403;
+  --ink: #fff3e6;
+  --muted: #b99a82;
+  --accent: #ff9b52;
+  --accent-2: #ff5a1f;
+  --deep: #2a0b03;
+  --highlight: #ffe2c0;
+
+  --line: rgba(255, 186, 132, 0.13);
+  --line-strong: rgba(255, 186, 132, 0.26);
+  --panel: rgba(16, 9, 6, 0.62);
+  --panel-solid: rgba(12, 6, 4, 0.92);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --radius: 12px;
+  --radius-sm: 8px;
+
+  --title-height: 36px;
+  --gutter: clamp(22px, 3.4vw, 48px);
+
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
