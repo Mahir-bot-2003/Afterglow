@@ -20,13 +20,20 @@ Four ways to see the same song:
 | Mode | What it does |
 | --- | --- |
 | **Cinematic** | A directed four-scene loop: title, artist, an original AFTERGLOW verse, then time. |
-| **Text** | Large-scale typography. Original writing by default, your own words, or text you imported and have the rights to display. |
+| **Text** | Full-screen **60fps Kinetic Typography & Synced Lyrics** engine with 13 visual styles, 9 themes, music-adaptive cover colors, and blurred album-art backdrop. |
 | **Ambient** | A huge clock, low light, one line of writing, and a small listening card. |
 | **Artwork** | Cover art as the hero, with a procedural fallback study when Spotify has no image. |
 
 Each mode is rendered by the same surface component, so the dashboard preview,
 a secondary display and a fullscreen primary display are all the same engine at
 different scales.
+
+### Kinetic Typography & Synced Lyrics
+
+- **13 Lyric & Typography Styles**: `Minimal`, `Glow`, `Aura`, `Beat` (`beat-pulse`), `Karaoke`, `Vinyl`, `Gradient`, `1-to-1` (`word-connect`), `Focus` (`typewriter-blur`), `Duet` (`split-duet`), `Sweep` (`focus-sweep`), `Horizon` (`horizon-slide`), and `Prism` (`prism-bloom`).
+- **9 Aesthetic Themes**: `Ember`, `Inferno`, `Midnight`, `Violet`, `Monochrome`, `Aurora`, `Rosewood`, `Sunset`, and `Obsidian`.
+- **Music-Adaptive Theme & Cover Backdrop**: Automatically extracts dominant colors from the active song's album art (`useArtworkPalette`) to tint the 5-layer ambient background and lyrics, with a blurred full-screen cover backdrop behind the text.
+- **Windows Media Detection + LRCLIB**: Detects currently playing music via Windows OS Media Controls (`GlobalSystemMediaTransportControlsSession`) when Spotify is not connected, fetches cover art from Deezer/iTunes, retrieves `.lrc` synced lyrics from LRCLIB, and caches them locally for 30 days.
 
 ### Display behaviours
 
