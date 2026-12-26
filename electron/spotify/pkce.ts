@@ -20,31 +20,4 @@ export function safeStateEqual(expected: string, actual: string): boolean {
   return crypto.timingSafeEqual(expectedBuffer, actualBuffer);
 }
 
-export function buildAuthorizeUrl(options: {
-  clientId: string;
-  redirectUri: string;
-  state: string;
-  codeChallenge: string;
-  scopes: string[];
-}): string {
-  const params = new URLSearchParams({
-    client_id: options.clientId,
-    response_type: 'code',
-    redirect_uri: options.redirectUri,
-    state: options.state,
-    scope: options.scopes.join(' '),
-    code_challenge_method: 'S256',
-    code_challenge: options.codeChallenge,
-    show_dialog: 'true'
-  });
-  return `https://accounts.spotify.com/authorize?${params.toString()}`;
-}
-
-export const SPOTIFY_SCOPES = [
-  'user-read-playback-state',
-  'user-modify-playback-state',
-  'user-read-currently-playing',
-  'user-read-private'
-];
-
-export const SPOTIFY_TOKEN_ENDPOINT = 'https://accounts.spotify.com/api/token';
+export { buildAuthorizeUrl, SPOTIFY_SCOPES, SPOTIFY_TOKEN_ENDPOINT } from '../../src/shared/spotify';

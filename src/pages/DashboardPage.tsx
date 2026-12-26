@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useSpotifyStore } from '../stores/spotifyStore';
@@ -14,6 +14,9 @@ import { ArtworkFrame, OriginalArtwork } from '../components/Artwork';
 import { ProgressLine } from '../components/ProgressLine';
 import { SpotifyAttribution } from '../components/SpotifyAttribution';
 import { StageSurface } from '../stage/StageSurface';
+import { isDesktop } from '../services/bridge';
+import { searchItunesSongs, type WebSongSearchResult } from '../services/web/webMedia';
+import { getWebController } from '../services/web/webBridge';
 import type { ExperienceMode, LyricStyle, MotionLevel } from '../shared/schema';
 
 const MODES: { id: ExperienceMode; name: string; description: string; icon: IconName }[] = [
@@ -97,6 +100,32 @@ export function DashboardPage() {
 
   const devices = useSpotifyStore((state) => state.devices);
   const activeDevice = devices.find((device) => device.isActive) ?? null;
+
+  const desktop = isDesktop();
+  const isWebClockTrack = track?.deviceName === 'Web Clock';
+  const [songQuery, setSongQuery] = useState('');
+  const [songResults, setSongResults] = useState<WebSongSearchResult[]>([]);
+  const [searchingSongs, setSearchingSongs] = useState(false);
+
+  const handleSongSearch = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!songQuery.trim()) return;
+    setSearchingSongs(true);
+    try {
+      const results = await searchItunesSongs(songQuery);
+      setSongResults(results.slice(0, 5));
+    } finally {
+      setSearchingSongs(false);
+    }
+  };
+
+  const pickWebSong = async (song: WebSongSearchResult) => {
+    setSongResults([]);
+    await getWebController().selectManualSong(song);
+    if (settings.mode !== 'lyrics') {
+      void update({ mode: 'lyrics' });
+    }
+  };
 
   const statusLabel = useMemo(() => {
     if (snapshot?.demo) return 'Sample session';
@@ -275,9 +304,9 @@ export function DashboardPage() {
               <button
                 type="button"
                 className="transport-button"
-                aria-label="Previous track"
-                disabled={transportDisabled}
-                onClick={() => void control({ action: 'previous' })}
+                aria-label={isWebClockTrack ? 'Restart lyrics' : 'Previous track'}
+                disabled={!isWebClockTrack && transportDisabled}
+                onClick={() => (isWebClockTrack ? getWebController().restartManualPlayback() : void control({ action: 'previous' }))}
               >
                 <Icon name="previous" size={18} />
               </button>
@@ -285,8 +314,12 @@ export function DashboardPage() {
                 type="button"
                 className="transport-button transport-button--main"
                 aria-label={track?.isPlaying ? 'Pause' : 'Play'}
-                disabled={transportDisabled}
-                onClick={() => void control({ action: track?.isPlaying ? 'pause' : 'play' })}
+                disabled={!isWebClockTrack && transportDisabled}
+                onClick={() =>
+                  isWebClockTrack
+                    ? getWebController().toggleManualPlayback()
+                    : void control({ action: track?.isPlaying ? 'pause' : 'play' })
+                }
               >
                 <Icon name={track?.isPlaying ? 'pause' : 'play'} size={22} />
               </button>
@@ -303,6 +336,55 @@ export function DashboardPage() {
                 {track ? `${formatMinutes(position)} / ${formatMinutes(track.durationMs)}` : '—'}
               </div>
             </div>
+
+            {!desktop && status.state !== 'connected' ? (
+              <div className="web-song-search" style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <form onSubmit={(e) => void handleSongSearch(e)} style={{ display: 'flex', gap: '6px' }}>
+                  <input
+                    className="text-input"
+                    value={songQuery}
+                    onChange={(e) => setSongQuery(e.target.value)}
+                    placeholder="Search a song (artist + title)…"
+                    aria-label="Search a song for synced lyrics"
+                    style={{ flex: 1, minWidth: 0, fontSize: '12px', padding: '7px 10px' }}
+                  />
+                  <button type="submit" className="button button--ghost" disabled={searchingSongs || !songQuery.trim()} style={{ padding: '7px 12px', fontSize: '12px' }}>
+                    {searchingSongs ? '…' : 'Search'}
+                  </button>
+                </form>
+                {songResults.length > 0 ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: '160px', overflowY: 'auto' }}>
+                    {songResults.map((song) => (
+                      <button
+                        key={song.id}
+                        type="button"
+                        onClick={() => void pickWebSong(song)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          padding: '6px 8px',
+                          borderRadius: '8px',
+                          border: '1px solid rgba(255,255,255,0.08)',
+                          background: 'rgba(255,255,255,0.04)',
+                          color: 'inherit',
+                          textAlign: 'left',
+                          cursor: 'pointer',
+                          fontSize: '12px'
+                        }}
+                      >
+                        {song.artworkUrl ? (
+                          <img src={song.artworkUrl} alt="" style={{ width: 28, height: 28, borderRadius: 4, objectFit: 'cover' }} />
+                        ) : null}
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
+                          <strong>{song.title}</strong> · {song.artist}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
 
             <div className="now-panel__device">
               <div className="now-panel__device-row">

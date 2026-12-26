@@ -11,6 +11,7 @@
     "dev": "npm run build:electron && concurrently -k -n vite,app -c magenta,cyan \"vite\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
     "build:electron": "node scripts/build-electron.mjs",
     "build:renderer": "vite build",
+    "build:web": "cross-env AFTERGLOW_WEB=1 vite build",
     "build": "npm run typecheck && npm run build:electron && npm run build:renderer",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json",
     "lint": "eslint . --max-warnings=0",

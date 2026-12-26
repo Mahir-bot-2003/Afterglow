@@ -95,6 +95,16 @@ your account.
 
 ---
 
+## Deploy to Web (Vercel)
+
+AFTERGLOW also runs directly in any modern browser with no desktop install required:
+
+1. Import this GitHub repository in [Vercel](https://vercel.com/new) (Vercel will automatically use [vercel.json](vercel.json) and run `npm run build:web`).
+2. Visitors can immediately **Search a song** from the dashboard (fetches cover art from iTunes and synced `.lrc` lyrics from LRCLIB, playing on a local browser clock) or paste/import their own `.txt`/`.lrc` files.
+3. To connect **Spotify** on the web, each visitor pastes their own free Spotify Client ID in **Settings → Spotify** and adds their deployed URL (e.g. `https://your-app.vercel.app/`) as a Redirect URI in their Spotify Developer Dashboard.
+
+---
+
 ## Install on Windows
 
 Run `AFTERGLOW-Setup-1.0.0.exe` from `release/` and follow the installer. It

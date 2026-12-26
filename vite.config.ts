@@ -6,9 +6,9 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://i.scdn.co https://mosaic.scdn.co https://*.spotifycdn.com https://*.scdn.co",
+  "img-src 'self' data: blob: https://i.scdn.co https://mosaic.scdn.co https://*.spotifycdn.com https://*.scdn.co https://*.mzstatic.com https://*.dzcdn.net",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://api.spotify.com https://accounts.spotify.com https://lrclib.net https://itunes.apple.com",
   "media-src 'none'",
   "object-src 'none'",
   "base-uri 'none'",
@@ -18,9 +18,10 @@ const CSP = [
 export default defineConfig(({ mode }) => {
   // Load non-secret environment values for the renderer build.
   loadEnv(mode, process.cwd(), 'AFTERGLOW_');
+  const isWebDeploy = Boolean(process.env.VERCEL || process.env.AFTERGLOW_WEB);
 
   return {
-    base: './',
+    base: isWebDeploy ? '/' : './',
     plugins: [
       react(),
       {

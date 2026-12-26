@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Icon } from './Icon';
-import { getBridge } from '../services/bridge';
+import { getBridge, isDesktop } from '../services/bridge';
 import logo from '../assets/icon.png';
 
 export function WindowChrome() {
   const bridge = getBridge();
+  const desktop = isDesktop();
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
@@ -29,15 +30,29 @@ export function WindowChrome() {
         <span>SEE THE MOMENT</span>
       </div>
       <div className="window-chrome__controls no-drag">
-        <button type="button" className="window-chrome__button" onClick={() => void bridge?.window.minimize()} aria-label="Minimize window">
-          <Icon name="minimize" size={14} />
-        </button>
-        <button type="button" className="window-chrome__button" onClick={() => void toggleMaximize()} aria-label={maximized ? 'Restore window' : 'Maximize window'}>
-          <Icon name={maximized ? 'restore' : 'maximize'} size={12} />
-        </button>
-        <button type="button" className="window-chrome__button window-chrome__button--close" onClick={() => void bridge?.window.close()} aria-label="Close window">
-          <Icon name="close" size={14} />
-        </button>
+        {desktop ? (
+          <>
+            <button type="button" className="window-chrome__button" onClick={() => void bridge?.window.minimize()} aria-label="Minimize window">
+              <Icon name="minimize" size={14} />
+            </button>
+            <button type="button" className="window-chrome__button" onClick={() => void toggleMaximize()} aria-label={maximized ? 'Restore window' : 'Maximize window'}>
+              <Icon name={maximized ? 'restore' : 'maximize'} size={12} />
+            </button>
+            <button type="button" className="window-chrome__button window-chrome__button--close" onClick={() => void bridge?.window.close()} aria-label="Close window">
+              <Icon name="close" size={14} />
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            className="window-chrome__button"
+            onClick={() => void toggleMaximize()}
+            aria-label={maximized ? 'Exit fullscreen' : 'Enter fullscreen'}
+            title={maximized ? 'Exit fullscreen' : 'Fullscreen'}
+          >
+            <Icon name={maximized ? 'restore' : 'expand'} size={13} />
+          </button>
+        )}
       </div>
     </header>
   );

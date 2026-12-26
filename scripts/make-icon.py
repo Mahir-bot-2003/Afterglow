@@ -17,6 +17,7 @@ img = np.zeros((SIZE, SIZE, 3), dtype=np.float32)
 img[..., 0] = 7
 img[..., 1] = 4
 img[..., 2] = 3
+img[..., 3] = 5
 
 # Broad atmospheric glow
 glow = np.clip(1 - dist / 560, 0, 1) ** 2.4
